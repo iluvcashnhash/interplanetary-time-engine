@@ -8,7 +8,15 @@ A deterministic TypeScript engine for simulating settlement clocks, work shifts 
 
 [Quickstart](docs/quickstart.md) · [API](docs/api.md) · [Model and limits](docs/model.md) · [Examples](examples)
 
-![Browser sandbox showing the Earth, Moon and Mars settlement clocks, signal links and controls](docs/images/sandbox.png)
+![Mission control with an interactive communication map, elapsed time and Earth, Moon and Mars settlement clocks](docs/images/sandbox.png)
+
+## Mission control
+
+The browser demo pairs a schematic communication map with local clocks and an event history. Select a planet to inspect its perspective, or return to **Observer** for the complete simulation view. Flight markers and progress bars appear only when the selected perspective knows the relevant timing. A remote request stays unconfirmed until its reply arrives.
+
+Choose one of four experiment cards to get a short explanation and a suggested next action. The **?** field guide walks through a round trip. With focus on the page, **Space** plays or pauses and **N** steps to the next event; shortcuts leave text fields and other controls alone. Opening the guide pauses playback.
+
+The interface supports English and Russian, remembers your language locally, and adapts from phone to desktop. The map is schematic, not a representation of real planetary positions. No external fonts, assets or runtime dependencies are required.
 
 ## Run from source
 
@@ -29,6 +37,7 @@ Open [http://localhost:4173/](http://localhost:4173/). The sandbox starts paused
 | --- | --- |
 | **Round trip** | Requests, work and replies unfold as separate events. |
 | **Earth–Mars blackout** | Messages wait for the link to reconnect. |
+| **Sol drift** | Longer Martian days gradually shift the local clock relative to Earth's. |
 | **Save, restore and replay** | Share a JSON snapshot and reconstruct the same state from its event log. |
 
 ## Tests and example

@@ -2,6 +2,7 @@ import { DEFAULT_WORLDS, SECOND } from '../src/index.js';
 import type { LogEntry, SimulationView, WorldId } from '../src/index.js';
 import { translator } from './i18n.js';
 import type { Language, TextKey } from './i18n.js';
+import { signalProgress } from './telemetry.js';
 
 type World = SimulationView['worlds'][number];
 type Signal = SimulationView['messages'][number];
@@ -80,12 +81,20 @@ function worldCard(world: World, report: World['knowledge'][number] | undefined,
   const intro = element('div');
   intro.append(element('h3', undefined, p.worldName(world)), element('p', 'muted', t(profile.clockMode)));
   title.append(portrait, intro);
+  title.append(element('span', 'world-code', ({ earth: '01', moon: '02', mars: '03' })[profile.id]));
   const clock = element('div', 'clock');
   clock.append(
     element('p', 'clock-time', [local.hour, local.minute, local.second].map(n => String(n).padStart(2, '0')).join(':')),
     element('span', 'clock-day', `${t(profile.id === 'mars' ? 'solIndex' : 'dayIndex')} ${p.integer(local.dayIndex)}`),
   );
-  card.append(title, clock, cycle(
+  clock.title = t('ownClock');
+  const dayCycle = cycle(t('localDay'), p.phase(local.dayFraction), local.dayFraction, p);
+  dayCycle.classList.add('day-cycle');
+  const ticks = element('div', 'day-labels');
+  ticks.setAttribute('aria-hidden', 'true');
+  for (const label of ['00:00', '06:00', '12:00', '18:00', '24:00']) ticks.append(element('span', undefined, label));
+  dayCycle.append(ticks);
+  card.append(title, clock, dayCycle, cycle(
     t('season'),
     `${p.integer(local.seasonYear)} · ${p.phase(local.seasonFraction)}`,
     local.seasonFraction,
@@ -149,6 +158,15 @@ function signalRow(signal: Signal, view: SimulationView, p: Presentation, name: 
   const content = signal.kind === 'status' ? t(signal.facts.onDuty ? 'onDuty' : 'offDuty')
     : signal.kind === 'response' ? t('logAnswered') : signal.text;
   item.append(header, details, element('p', 'signal-text', content));
+  const progress = signalProgress(signal, view.nowUs);
+  if (progress !== null) {
+    const meter = element('progress', 'signal-progress');
+    meter.max = 1;
+    meter.value = progress;
+    meter.setAttribute('aria-label', t('signalProgress'));
+    meter.setAttribute('aria-valuetext', p.phase(progress));
+    item.append(meter);
+  }
   return item;
 }
 
@@ -172,10 +190,16 @@ function logRow(entry: LogEntry, p: Presentation, name: (id: WorldId) => string)
   return item;
 }
 
-function renderRows(id: string, rows: HTMLElement[], empty: string) {
+function renderRows(id: string, rows: HTMLElement[], empty: string, hint?: string) {
   const list = byId(id);
   const scrollTop = list.scrollTop;
-  list.replaceChildren(...(rows.length ? rows : [element('li', 'empty muted', empty)]));
+  if (rows.length) list.replaceChildren(...rows);
+  else {
+    const message = element('li', 'empty muted');
+    message.append(element('strong', undefined, empty));
+    if (hint) message.append(element('p', undefined, hint));
+    list.replaceChildren(message);
+  }
   list.scrollTop = scrollTop;
 }
 
@@ -227,10 +251,10 @@ export function renderDashboard(view: SimulationView, p: Presentation): void {
     signalSummary.push(`${p.integer(shownSignals.length)}/${p.integer(view.messages.length)} ${t('shown')}`);
   }
   byId('signal-count').textContent = signalSummary.join(' · ');
-  renderRows('signals', shownSignals.map(signal => signalRow(signal, view, p, name)), t('noSignals'));
+  renderRows('signals', shownSignals.map(signal => signalRow(signal, view, p, name)), t('noSignals'), t('emptySignalsHint'));
 
   const recent = view.logs.slice(-HISTORY_ROWS).reverse();
   const logTotal = view.counters?.logs ?? view.logs.length;
   byId('log-count').textContent = `${p.integer(recent.length)}/${p.integer(logTotal)} ${t('shown')}`;
-  renderRows('history', recent.map(entry => logRow(entry, p, name)), t('noHistory'));
+  renderRows('history', recent.map(entry => logRow(entry, p, name)), t('noHistory'), t('emptyHistoryHint'));
 }
