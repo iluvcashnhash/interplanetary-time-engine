@@ -1,0 +1,40 @@
+{
+  "name": "interplanetary-time-engine",
+  "version": "0.1.0",
+  "description": "Deterministic simulation of settlement clocks and delayed communication on Earth, Moon and Mars.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-demo.mjs",
+    "demo": "npm run build && node scripts/serve.mjs",
+    "smoke:browser": "npm run build && node scripts/browser-smoke.mjs",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "24.0.0",
+    "typescript": "5.9.3"
+  },
+  "files": [
+    "dist/src",
+    "docs/*.md",
+    "docs/images",
+    "README.ru.md",
+    "LICENSE",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "CHANGELOG.md"
+  ]
+}

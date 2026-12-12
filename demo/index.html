@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1119">
+  <title>Interplanetary Time Engine</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <div>
+          <div class="model" data-i18n="model"></div>
+          <h1>Interplanetary Time Engine</h1>
+        </div>
+      </div>
+      <div class="languages" role="group" data-i18n-label="language">
+        <button type="button" data-language="en" aria-label="English" lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-language="ru" aria-label="Русский" lang="ru" aria-pressed="false">RU</button>
+      </div>
+    </header>
+
+    <section class="mission panel" aria-labelledby="simulation-heading">
+      <div class="mission-top">
+        <div>
+          <h2 id="simulation-heading" data-i18n="simulation"></h2>
+          <p class="muted" data-i18n="epoch"></p>
+        </div>
+        <div class="mission-clock">
+          <p id="activity" class="badge" role="status"></p>
+          <output id="elapsed" aria-labelledby="elapsed-label" aria-live="off"></output>
+          <span id="elapsed-label" class="muted" data-i18n="elapsed"></span>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="actions" role="group" data-i18n-label="timeControls">
+          <button type="button" id="play" class="primary"><span class="play-icon" aria-hidden="true"></span><span id="play-label"></span></button>
+          <button type="button" id="next" data-i18n="next"></button>
+          <button type="button" id="day" data-i18n="earthDay"></button>
+          <button type="button" id="year" data-i18n="earthYear"></button>
+          <button type="button" id="reset" data-i18n="restart"></button>
+        </div>
+        <label class="inline-field"><span data-i18n="speed"></span>
+          <select id="speed"><option value="1">1×</option><option value="60">60×</option><option value="3600">3 600×</option></select>
+        </label>
+      </div>
+      <div class="filters">
+        <label><span data-i18n="preset"></span><select id="preset"></select></label>
+        <label><span data-i18n="perspective"></span><select id="perspective"></select></label>
+        <label><span data-i18n="delayMode"></span><select id="mode"></select></label>
+      </div>
+      <p id="issue" class="issue" role="alert" hidden></p>
+    </section>
+
+    <section class="section" aria-labelledby="worlds-heading">
+      <div class="section-heading">
+        <h2 id="worlds-heading" data-i18n="settlements"></h2>
+        <p class="muted" data-i18n="localClocks"></p>
+      </div>
+      <div id="worlds" class="worlds"></div>
+      <p class="section-note" data-i18n="timeExplanation"></p>
+    </section>
+
+    <div class="communications section">
+      <section class="panel links-panel" aria-labelledby="links-heading">
+        <div class="section-heading">
+          <h2 id="links-heading" data-i18n="links"></h2>
+          <span class="muted" data-i18n="oneWay"></span>
+        </div>
+        <ul id="links" class="links"></ul>
+        <p id="mode-note" class="muted"></p>
+        <button type="button" id="link-toggle" aria-describedby="link-note"></button>
+        <p id="link-note" class="muted"></p>
+      </section>
+
+      <section class="panel request-panel" aria-labelledby="request-heading">
+        <h2 id="request-heading" data-i18n="request"></h2>
+        <form id="request-form">
+          <div class="route-fields">
+            <label><span data-i18n="from"></span><select id="from"></select></label>
+            <label><span data-i18n="to"></span><select id="to"></select></label>
+          </div>
+          <label><span data-i18n="requestText"></span><textarea id="request-text" rows="2" required></textarea></label>
+          <div class="form-actions">
+            <button type="submit" id="send" class="primary" data-i18n="sendRequest"></button>
+            <p class="muted" data-i18n="workExplanation"></p>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="activity-grid section">
+      <section class="panel" aria-labelledby="signals-heading">
+        <div class="section-heading">
+          <h2 id="signals-heading" data-i18n="signals"></h2>
+          <span id="signal-count" class="muted"></span>
+        </div>
+        <ol id="signals" class="entries" tabindex="0" aria-labelledby="signals-heading"></ol>
+      </section>
+
+      <section class="panel" aria-labelledby="history-heading">
+        <div class="section-heading">
+          <h2 id="history-heading" data-i18n="history"></h2>
+          <span id="log-count" class="muted"></span>
+        </div>
+        <ol id="history" class="entries" tabindex="0" aria-labelledby="history-heading"></ol>
+      </section>
+    </div>
+
+    <section class="storage panel section" aria-labelledby="storage-heading">
+      <div>
+        <h2 id="storage-heading" data-i18n="storage"></h2>
+        <p class="muted" data-i18n="storageExplanation"></p>
+        <p class="muted" data-i18n="storageLimits"></p>
+      </div>
+      <div class="actions">
+        <button type="button" id="snapshot" data-i18n="exportSnapshot"></button>
+        <button type="button" id="replay" data-i18n="exportReplay"></button>
+        <button type="button" id="import" data-i18n="importJson"></button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </div>
+      <p id="file-status" class="muted" role="status"></p>
+    </section>
+    <noscript>Enable JavaScript to run the simulation. Для запуска симуляции включите JavaScript.</noscript>
+  </main>
+</body>
+</html>
