@@ -2,13 +2,19 @@
 
 **A sandbox for life at light-speed delay.** · [Русская версия](README.ru.md)
 
-`TypeScript` · `Node.js 24+` · `MIT` · `v0.1.0`
+`TypeScript` · `Offline browser demo` · `MIT` · `v0.2.0`
 
 A deterministic TypeScript engine for simulating settlement clocks, work shifts and delayed messages on **Earth, the Moon and Mars**. What happens on Mars is not necessarily what Earth knows. Change the observer to see that difference.
 
-[Quickstart](docs/quickstart.md) · [API](docs/api.md) · [Model and limits](docs/model.md) · [Examples](examples)
+[Download v0.2.0](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.0) · [Quickstart](docs/quickstart.md) · [API](docs/api.md) · [Model and limits](docs/model.md) · [Examples](https://github.com/iluvcashnhash/interplanetary-time-engine/tree/v0.2.0/examples)
 
 ![Mission control with an interactive communication map, elapsed time and Earth, Moon and Mars settlement clocks](docs/images/sandbox.png)
+
+## Download and open
+
+Download `interplanetary-time-engine-0.2.0-demo.zip` from [the v0.2.0 release](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.0), extract it and open `index.html` inside the demo folder. It runs offline in a modern browser on Windows, macOS or Linux. No Node.js, npm install or local server is needed.
+
+The same release includes a compiled library `.tgz`, a source ZIP, `SHA256SUMS` and a manifest recording the source commit. The library and source tools require Node.js 24.12.0 or newer.
 
 ## Mission control
 
@@ -51,7 +57,13 @@ The example starts at the synthetic epoch. A request arrives at Mars after **600
 
 ## Library
 
-The package is named `interplanetary-time-engine`. It exposes ESM and TypeScript declarations with zero runtime dependencies. Build and pack it from source to install it in a separate project. The [quickstart](docs/quickstart.md) walks through that setup and the first API call.
+The package is named `interplanetary-time-engine`. It exposes ESM and TypeScript declarations with zero runtime dependencies. Download `interplanetary-time-engine-0.2.0.tgz` from [the release](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.0), then install it in your project:
+
+```sh
+npm install --ignore-scripts /path/to/interplanetary-time-engine-0.2.0.tgz
+```
+
+Replace `/path/to` with the download location. The [quickstart](docs/quickstart.md) also covers packing from source and the first API call. Releases are distributed on GitHub; the release workflow does not publish to the npm registry.
 
 Time is stored in integer microseconds. The model uses mean cycles for local clocks and fixed or circular-orbit propagation delays. Its synthetic epoch and lunar civil clock are scenario choices. The engine omits real ephemerides, UTC leap-second conversion, relativistic proper time and physical clock synchronization.
 
@@ -60,4 +72,5 @@ Time is stored in integer microseconds. The model uses mean cycles for local clo
 - [Architecture](docs/architecture.md)
 - [Time and propagation model](docs/model.md)
 - [Snapshots and replays](docs/checkpoints.md)
+- [Building and publishing releases](docs/publishing.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)

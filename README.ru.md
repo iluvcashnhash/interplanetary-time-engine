@@ -2,13 +2,19 @@
 
 **Песочница для жизни с задержкой связи.** · [English version](README.md)
 
-`TypeScript` · `Node.js 24+` · `MIT` · `v0.1.0`
+`TypeScript` · `Офлайн-демо в браузере` · `MIT` · `v0.2.0`
 
 Детерминированный движок для симуляции часов, рабочих смен и связи между **Землёй, Луной и Марсом**. Событие на Марсе и момент, когда о нём узнают на Земле, не одно и то же. Смените точку наблюдения, чтобы увидеть разницу.
 
-[Быстрый старт](docs/quickstart.md) · [API](docs/api.md) · [Модель и ограничения](docs/model.md) · [Примеры](examples)
+[Скачать v0.2.0](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.0) · [Быстрый старт](docs/quickstart.md) · [API](docs/api.md) · [Модель и ограничения](docs/model.md) · [Примеры](https://github.com/iluvcashnhash/interplanetary-time-engine/tree/v0.2.0/examples)
 
 ![Центр управления с интерактивной схемой связи, временем симуляции и часами Земли, Луны и Марса](docs/images/sandbox.png)
+
+## Скачать и открыть
+
+Скачайте `interplanetary-time-engine-0.2.0-demo.zip` со [страницы релиза v0.2.0](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.0), распакуйте архив и откройте `index.html` в папке демо. Оно работает офлайн в современном браузере на Windows, macOS и Linux. Устанавливать Node.js, npm-зависимости и локальный сервер не нужно.
+
+В релизе также есть готовая библиотека `.tgz`, ZIP с исходниками, контрольные суммы `SHA256SUMS` и манифест с коммитом сборки. Для библиотеки и работы с исходниками нужен Node.js 24.12.0 или новее.
 
 ## Центр управления
 
@@ -51,14 +57,13 @@ node dist/examples/round-trip.js
 
 ## Использование библиотеки
 
-`interplanetary-time-engine` поставляет модули ESM и типы TypeScript. Для работы библиотеки сторонние зависимости не нужны. Чтобы подключить её к другому проекту, соберите npm-пакет из папки с исходниками и установите полученный файл `.tgz` в своём проекте.
+`interplanetary-time-engine` поставляет модули ESM и типы TypeScript. Для работы библиотеки сторонние зависимости не нужны. Скачайте `interplanetary-time-engine-0.2.0.tgz` из [релиза](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.0) и установите его в своём проекте:
 
 ```sh
-npm run build
-npm pack --ignore-scripts --pack-destination ..
+npm install --ignore-scripts /path/to/interplanetary-time-engine-0.2.0.tgz
 ```
 
-Во втором проекте вызовите `npm install --ignore-scripts /path/to/interplanetary-time-engine-0.1.0.tgz`. Замените `/path/to` на путь к собранному файлу. Импортируйте функции и типы из `interplanetary-time-engine`.
+Замените `/path/to` на путь к скачанному файлу. Импортируйте функции и типы из `interplanetary-time-engine`. [Быстрый старт](docs/quickstart.md) показывает первый вызов API и сборку пакета из исходников. Выпуски размещаются на GitHub; workflow релиза не публикует пакет в реестре npm.
 
 Время хранится в целых микросекундах. Модель использует средние циклы для местных часов, а для передачи сигналов задаёт фиксированные задержки или рассчитывает расстояния по круговым орбитам. Начальная эпоха и 24-часовые гражданские сутки Луны заданы сценарием. Реальные эфемериды, високосные секунды UTC, релятивистское собственное время и физическая синхронизация часов в модель не входят.
 
@@ -67,4 +72,5 @@ npm pack --ignore-scripts --pack-destination ..
 - [Архитектура](docs/architecture.md)
 - [Модель времени и передачи сигналов](docs/model.md)
 - [Снимки и журналы воспроизведения](docs/checkpoints.md)
+- [Сборка и публикация релизов](docs/publishing.md)
 - [Участие в разработке](CONTRIBUTING.md) · [Безопасность](SECURITY.md) · [История изменений](CHANGELOG.md) · [Лицензия MIT](LICENSE)
