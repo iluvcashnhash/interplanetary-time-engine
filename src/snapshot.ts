@@ -286,6 +286,37 @@ function validateFences(state: Checkpoint, messages: Map<number, StoredMessage>,
   }
 }
 
+function validateShiftOrder(state: Checkpoint, sequences: Map<string | number, number>): void {
+  const shifts = state.settlements.map(({ id, facts }, index) => {
+    const world = state.scenario.worlds[index]!;
+    const first = [540, 1020].map(minute => nextLocalOccurrence(0n, world, minute))
+      .sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
+    const processed = BigInt(facts.revision - facts.completedRequests);
+    const sequence = sequences.get(id)!;
+    if (processed === 0n) check(sequence === index, 'initial shift insertion order');
+    const ancestors = [0n, 1n, 2n].map(offset => {
+      const n = processed - offset;
+      return n <= 0n ? 0n : first[Number((n - 1n) % 2n)]! + (n - 1n) / 2n * world.dayLengthUs;
+    });
+    return { index, sequence, ancestors };
+  });
+
+  // A pending shift was inserted by its previous shift, or at initialization.
+  // Tied predecessors inherit their own insertion order. Three predecessor
+  // times suffice: T(n) - T(n - 2) is the period. Equal triples therefore
+  // identify the same alternating stream (or initialization), where world
+  // order breaks the tie. This never walks the elapsed simulation history.
+  shifts.sort((a, b) => {
+    for (let i = 0; i < 3; i++) {
+      if (a.ancestors[i] !== b.ancestors[i]) return a.ancestors[i]! < b.ancestors[i]! ? -1 : 1;
+    }
+    return a.index - b.index;
+  });
+  for (let i = 1; i < shifts.length; i++) {
+    check(shifts[i - 1]!.sequence < shifts[i]!.sequence, 'pending shift insertion order');
+  }
+}
+
 function validateQueue(state: Checkpoint, launched: StoredMessage[]): void {
   const { queue, nowUs, ordinal } = state;
   record(queue, 'nextSequence events');
@@ -303,7 +334,7 @@ function validateQueue(state: Checkpoint, launched: StoredMessage[]): void {
     if (m.workStartUs !== null) expected.set(m.id, ['complete', -1, m.workStartUs + WORK_US]);
     else if (m.arrivalUs !== null) expected.set(m.id, ['deliver', 1, m.arrivalUs]);
   }
-  const sequences = new Map<number, number>();
+  const sequences = new Map<string | number, number>();
   for (const event of queue.events) {
     record(event, 'id timeUs priority sequence type payload');
     const key = event.payload;
@@ -311,13 +342,12 @@ function validateQueue(state: Checkpoint, launched: StoredMessage[]): void {
     const match = expected.get(key);
     check(match && match[0] === event.type && match[1] === event.priority && match[2] === event.timeUs,
       'event kind, reference or schedule');
-    if (typeof key === 'number') {
-      count(event.sequence);
-      sequences.set(key, event.sequence);
-    }
+    count(event.sequence);
+    sequences.set(key, event.sequence);
     expected.delete(key);
   }
   check(expected.size === 0, 'missing event');
+  validateShiftOrder(state, sequences);
 
   // Deliveries are scheduled at launch, including batches released on reconnect.
   // Work is scheduled at receipt. A stable sort keeps launch order for tied receipts.

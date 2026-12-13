@@ -90,8 +90,12 @@ test('partial shifts restore before simultaneous broadcasts', () => {
   const sim = new Simulation(createScenario());
   sim.advanceTo(9n * 3600n * SECOND - 1n);
   sim.nextEvent();
-  assert.deepEqual(Simulation.fromSnapshot(sim.snapshot()).snapshot(), sim.snapshot());
+  const restored = Simulation.fromSnapshot(sim.snapshot());
+  assert.deepEqual(restored.snapshot(), sim.snapshot());
   assert.deepEqual(replay(sim.exportReplay()).snapshot(), sim.snapshot());
+  restored.execute(outage);
+  restored.advanceTo(EARTH_DAY);
+  assert.deepEqual(replay(restored.exportReplay()).snapshot(), restored.snapshot());
 });
 
 test('reject reordered simultaneous shift events in initial and later snapshots', () => {
