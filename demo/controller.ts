@@ -62,6 +62,8 @@ export class DemoController {
     try {
       this.#accrueWallTime();
       this.#simulation.advanceTo(this.#playTargetUs, { maxEvents: EVENTS_PER_CHUNK });
+      // Pause cancels any remaining wall-time catch-up, not pending engine events.
+      this.#playTargetUs = this.#simulation.nowUs;
       this.#publish('paused');
     } catch (error) {
       this.#fail('advanceFailed', error);

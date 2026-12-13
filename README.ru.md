@@ -2,17 +2,17 @@
 
 **Песочница для жизни с задержкой связи.** · [English version](README.md)
 
-`TypeScript` · `Офлайн-демо в браузере` · `MIT` · `v0.2.0`
+`TypeScript` · `Офлайн-демо в браузере` · `MIT` · `v0.2.1`
 
 Детерминированный движок для симуляции часов, рабочих смен и связи между **Землёй, Луной и Марсом**. Событие на Марсе и момент, когда о нём узнают на Земле, не одно и то же. Смените точку наблюдения, чтобы увидеть разницу.
 
-[Скачать v0.2.0](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.0) · [Быстрый старт](docs/quickstart.md) · [API](docs/api.md) · [Модель и ограничения](docs/model.md) · [Примеры](https://github.com/iluvcashnhash/interplanetary-time-engine/tree/v0.2.0/examples)
+[Скачать v0.2.1](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.1) · [Быстрый старт](docs/quickstart.md) · [API](docs/api.md) · [Модель и ограничения](docs/model.md) · [Примеры](https://github.com/iluvcashnhash/interplanetary-time-engine/tree/v0.2.1/examples)
 
 ![Центр управления с интерактивной схемой связи, временем симуляции и часами Земли, Луны и Марса](docs/images/sandbox.png)
 
 ## Скачать и открыть
 
-Скачайте `interplanetary-time-engine-0.2.0-demo.zip` со [страницы релиза v0.2.0](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.0), распакуйте архив и откройте `index.html` в папке демо. Оно работает офлайн в современном браузере на Windows, macOS и Linux. Устанавливать Node.js, npm-зависимости и локальный сервер не нужно.
+Скачайте `interplanetary-time-engine-0.2.1-demo.zip` со [страницы релиза v0.2.1](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.1), распакуйте архив и откройте `index.html` в папке демо. Оно работает офлайн в современном браузере на Windows, macOS и Linux. Устанавливать Node.js, npm-зависимости и локальный сервер не нужно.
 
 В релизе также есть готовая библиотека `.tgz`, ZIP с исходниками, контрольные суммы `SHA256SUMS` и манифест с коммитом сборки. Для библиотеки и работы с исходниками нужен Node.js 24.12.0 или новее.
 
@@ -57,10 +57,10 @@ node dist/examples/round-trip.js
 
 ## Использование библиотеки
 
-`interplanetary-time-engine` поставляет модули ESM и типы TypeScript. Для работы библиотеки сторонние зависимости не нужны. Скачайте `interplanetary-time-engine-0.2.0.tgz` из [релиза](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.0) и установите его в своём проекте:
+`interplanetary-time-engine` поставляет модули ESM и типы TypeScript. Для работы библиотеки сторонние зависимости не нужны. Скачайте `interplanetary-time-engine-0.2.1.tgz` из [релиза](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.1) и установите его в своём проекте:
 
 ```sh
-npm install --ignore-scripts /path/to/interplanetary-time-engine-0.2.0.tgz
+npm install --ignore-scripts /path/to/interplanetary-time-engine-0.2.1.tgz
 ```
 
 Замените `/path/to` на путь к скачанному файлу. Импортируйте функции и типы из `interplanetary-time-engine`. [Быстрый старт](docs/quickstart.md) показывает первый вызов API и сборку пакета из исходников. Выпуски размещаются на GitHub; workflow релиза не публикует пакет в реестре npm.

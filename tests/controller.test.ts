@@ -173,6 +173,53 @@ test('pause applies the elapsed time before the next scheduled update', () => {
   assert.equal(controller.view().nowUs, 9_000n);
 });
 
+test('pause discards hidden wall-time catch-up after exhausting its event budget', () => {
+  const { controller, at } = controlled();
+  controller.setSpeed(3600);
+  controller.play();
+  at(600_000);
+  controller.pause();
+  const pausedUs = controller.view().nowUs;
+  assert.ok(pausedUs > 0n && pausedUs < 25n * EARTH_DAY, 'Pause remains bounded');
+  assert.equal(controller.status.activity, 'paused');
+  controller.setSpeed(1);
+  controller.play();
+  controller.pause();
+  assert.equal(controller.view().nowUs, pausedUs, 'Zero elapsed time must not resume days of catch-up');
+});
+
+test('paused original and restored controllers resume the same pending events', async () => {
+  const original = controlled();
+  original.controller.setSpeed(3600);
+  original.controller.play();
+  original.at(600_000);
+  original.controller.pause();
+  const pausedUs = original.controller.view().nowUs;
+  const saved = original.controller.exportFile('snapshot')!;
+  const reference = Simulation.fromSnapshot(saved.text);
+  const restored = controlled();
+  restored.at(600_000);
+  assert.equal(await restored.controller.importFile(file(saved.text)), true);
+  assert.deepEqual(restored.controller.view(), original.controller.view());
+
+  for (const { controller } of [original, restored]) {
+    controller.setSpeed(1);
+    controller.play();
+    controller.pause();
+  }
+  assert.deepEqual(original.controller.view(), restored.controller.view());
+
+  for (const { controller, at } of [original, restored]) {
+    controller.play();
+    at(600_050);
+    controller.pause();
+    assert.equal(controller.view().nowUs, pausedUs + 50_000n);
+  }
+  reference.advanceTo(pausedUs + 50_000n);
+  assert.deepEqual(original.controller.view(), reference.view());
+  assert.deepEqual(restored.controller.view(), reference.view());
+});
+
 test('restart keeps the validated configuration of an imported scenario', async () => {
   const { controller } = controlled();
   const scenario = createScenario();

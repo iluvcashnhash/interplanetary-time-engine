@@ -23,6 +23,8 @@ An external command stores `{ timeUs, ordinal, command }`. Its ordinal is the co
 
 Checkpoint message provenance uses `origin.commandIndex` or `origin.eventOrdinal`. A command index is zero-based across the initial commands followed by the external journal. An event ordinal is the one-based index of the automatic event that created the message. Validation uses provenance to check launch order even when a link or propagation mode changed midway through a set of simultaneous events.
 
+Pending shift insertion order is checked against the world's processed shifts and calendar. Initial shifts retain their reserved sequence positions. Later shifts follow the order in which their predecessor shifts dispatched, including ties across different day lengths. This check uses a bounded number of recurrence calculations and does not replay elapsed history.
+
 ### Limits and retention
 
 | Limit | Scope |

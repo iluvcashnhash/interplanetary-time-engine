@@ -27,6 +27,10 @@ A message records the sender's facts at creation. The receiver learns those fact
 
 ## Browser scheduling
 
-The simulation runs without a clock supplied by the host. The browser converts elapsed wall time into target times at the selected speed. It advances in bounded chunks, yielding between them and keeping the same target until it is reached. Pause, reset, scenario changes and imports invalidate scheduled advances. During replay import, the browser also yields between reconstruction chunks. It installs a completed import only if the import is still current. The previous simulation remains available if file reading or validation fails.
+The simulation runs without a clock supplied by the host. The browser converts elapsed wall time into target times at the selected speed. While playing, it advances in bounded chunks, yielding between them and retaining any target it has not yet reached. Pause, reset, scenario changes and imports invalidate scheduled advances.
+
+Pause accounts for elapsed wall time in one bounded batch of at most 128 events, then cancels any remaining wall-time catch-up. The displayed simulation time becomes the next playback starting point. Pending engine events remain queued; resuming does not secretly jump toward a target left over from a suspended tab. A day or year jump keeps its fixed target until completion or explicit cancellation.
+
+During replay import, the browser also yields between reconstruction chunks. It installs a completed import only if the import is still current. The previous simulation remains available if file reading or validation fails.
 
 [Snapshots and replays](checkpoints.md) describes the two file formats and their limits.

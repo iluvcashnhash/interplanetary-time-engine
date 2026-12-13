@@ -1,6 +1,6 @@
 {
   "name": "interplanetary-time-engine",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Deterministic simulation of settlement clocks and delayed communication on Earth, Moon and Mars.",
   "type": "module",
   "license": "MIT",
@@ -27,7 +27,7 @@
     "build": "tsc -p tsconfig.build.json && node scripts/copy-demo.mjs",
     "demo": "npm run build && node scripts/serve.mjs",
     "smoke:browser": "npm run build && node scripts/browser-smoke.mjs",
-    "test": "npm run build && node --test dist/tests/*.test.js",
+    "test": "npm run build && node --test dist/tests/*.test.js tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test",
     "prepack": "npm run build",

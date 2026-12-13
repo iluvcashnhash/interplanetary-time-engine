@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.2.1 - 2026-12-13
+
+- Reject snapshots whose pending shift insertion order disagrees with the scenario's deterministic schedule, including custom periods and offsets.
+- Reject partially processed simultaneous shifts that contradict the scenario's dispatch order, while retaining valid partial snapshots.
+- Stop paused playback from retaining an invisible wall-time target while preserving queued simulation events and bounded event processing.
+- Run Chromium smoke checks in a separate CI job for browser-relevant changes, with regression tests for change-scope selection.
+- Publish automatically only when a push changes the release version; ordinary package-script changes still verify artifacts without attempting to republish an existing version.
+
 ## 0.2.0 - 2026-12-13
 
 - Reworked the browser demo into a responsive mission-control workspace with an interactive schematic network and settlement day progress.

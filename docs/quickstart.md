@@ -2,7 +2,7 @@
 
 ## Open the standalone demo
 
-Download `interplanetary-time-engine-0.2.0-demo.zip` from [the v0.2.0 release](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.0). Extract it and open `index.html` inside the demo folder in a modern browser. The demo works offline without Node.js, npm or a local server. A bilingual `START-HERE.md` is included.
+Download `interplanetary-time-engine-0.2.1-demo.zip` from [the v0.2.1 release](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.1). Extract it and open `index.html` inside the demo folder in a modern browser. The demo works offline without Node.js, npm or a local server. A bilingual `START-HERE.md` is included.
 
 ## Follow a round trip
 
@@ -17,7 +17,7 @@ Switch to **Earth–Mars blackout** and reconnect the link to see a queued reque
 
 ## Run from source
 
-Use Node.js 24.12.0 or newer. Clone the repository or extract `interplanetary-time-engine-0.2.0-source.zip` from the release. Open a terminal in the folder containing `package.json`.
+Use Node.js 24.12.0 or newer. Clone the repository or extract `interplanetary-time-engine-0.2.1-source.zip` from the release. Open a terminal in the folder containing `package.json`.
 
 ```sh
 npm ci --ignore-scripts
@@ -37,13 +37,13 @@ The source example is `examples/round-trip.ts`. Its assertions cover delivery, w
 
 ## Install a local package
 
-Use Node.js 24.12.0 or newer. Download `interplanetary-time-engine-0.2.0.tgz` from [the release](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.0). It includes the built ESM entry point, TypeScript declarations, documentation and license. The library has no runtime dependencies.
+Use Node.js 24.12.0 or newer. Download `interplanetary-time-engine-0.2.1.tgz` from [the release](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.1). It includes the built ESM entry point, TypeScript declarations, documentation and license. The library has no runtime dependencies.
 
 In a different folder, initialize a package if needed and install the tarball. Replace the example path with the actual path to your file.
 
 ```sh
 npm init -y
-npm install --ignore-scripts /path/to/interplanetary-time-engine-0.2.0.tgz
+npm install --ignore-scripts /path/to/interplanetary-time-engine-0.2.1.tgz
 ```
 
 Save this as `round-trip.mjs` and run `node round-trip.mjs`.
@@ -68,4 +68,4 @@ npm run build
 npm pack --ignore-scripts --pack-destination ..
 ```
 
-This writes `interplanetary-time-engine-0.2.0.tgz` one directory above the source folder. The source archive contains the browser demo and test suite; the library tarball contains the compiled library. See [Building and publishing releases](publishing.md) to build and verify all release assets.
+This writes `interplanetary-time-engine-0.2.1.tgz` one directory above the source folder. The source archive contains the browser demo and test suite; the library tarball contains the compiled library. See [Building and publishing releases](publishing.md) to build and verify all release assets.
