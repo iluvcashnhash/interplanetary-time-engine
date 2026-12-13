@@ -4,6 +4,8 @@ import { DemoController } from './controller.js';
 import type { Speed } from './controller.js';
 import type { Language, TextKey } from './i18n.js';
 import { byId, presentation, renderDashboard } from './render.js';
+import { missionTime } from './telemetry.js';
+import { renderTelemetry } from './telemetry-render.js';
 
 const presets = ['daily-life', 'round-trip', 'blackout', 'sol-drift'] as const;
 const modes = ['fixed', 'orbital'] as const;
@@ -12,10 +14,23 @@ const select = (id: string) => byId<HTMLSelectElement>(id);
 const requestText = byId<HTMLTextAreaElement>('request-text');
 const fileInput = byId<HTMLInputElement>('import-file');
 
-let language: Language = 'en';
+function savedLanguage(): Language {
+  try { return localStorage.getItem('ite-language') === 'ru' ? 'ru' : 'en'; }
+  catch { return 'en'; }
+}
+
+let language: Language = savedLanguage();
 let display = presentation(language);
 let perspective: Perspective = 'observer';
 let fileNotice: 'imported' | 'downloaded' | null = null;
+let requestNotice = false;
+const helpDialog = byId<HTMLDialogElement>('help-dialog');
+const scenarioDescriptions: Record<Preset, TextKey> = {
+  'daily-life': 'dailyDescription',
+  'round-trip': 'roundTripDescription',
+  blackout: 'blackoutDescription',
+  'sol-drift': 'solDriftDescription',
+};
 
 const controller = new DemoController({
   now: () => performance.now(),
@@ -60,6 +75,7 @@ function render(): void {
   status.className = `badge ${playing ? 'good' : busy ? 'warm' : 'quiet'}`;
   text('activity', t(activity));
   text('elapsed', display.seconds(view.nowUs));
+  text('mission-time', missionTime(view.nowUs));
   byId('elapsed').dataset.microseconds = String(view.nowUs);
   button('play').dataset.playing = String(playing);
   text('play-label', t(playing ? 'pause' : 'play'));
@@ -74,6 +90,10 @@ function render(): void {
   updateSelect('preset', presets.map(value => ({ value, label: t(value) })), preset);
   updateSelect('perspective', [{ value: 'observer', label: t('observer') }, ...worldOptions], perspective);
   updateSelect('mode', modes.map(value => ({ value, label: t(value) })), view.mode);
+  text('scenario-description', t(scenarioDescriptions[preset]));
+  for (const control of document.querySelectorAll<HTMLButtonElement>('[data-scenario]')) {
+    control.setAttribute('aria-pressed', String(control.dataset.scenario === preset));
+  }
   updateSelect('from', perspective === 'observer' ? worldOptions : worldOptions.filter(o => o.value === perspective),
     select('from').value || 'earth');
   const destinations = worldOptions.filter(o => o.value !== select('from').value);
@@ -92,6 +112,8 @@ function render(): void {
   alert.hidden = issue === null;
   text('issue', issue === null ? '' : t(issue.code) + (issue.detail ? ` ${issue.detail.slice(0, 500)}` : ''));
   text('file-status', fileNotice === null ? '' : t(fileNotice));
+  text('request-feedback', requestNotice ? t('requestSent') : '');
+  renderTelemetry(view, language);
   renderDashboard(view, display);
 }
 
@@ -103,6 +125,9 @@ function applyLanguage(): void {
   }
   for (const node of document.querySelectorAll<HTMLElement>('[data-i18n-label]')) {
     node.setAttribute('aria-label', display.t(node.dataset.i18nLabel as TextKey));
+  }
+  for (const node of document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-i18n-placeholder]')) {
+    node.placeholder = display.t(node.dataset.i18nPlaceholder as TextKey);
   }
   for (const control of document.querySelectorAll<HTMLButtonElement>('[data-language]')) {
     control.setAttribute('aria-pressed', String(control.dataset.language === language));
@@ -119,13 +144,29 @@ button('day').addEventListener('click', () => controller.jump(EARTH_DAY));
 button('year').addEventListener('click', () => controller.jump(DEFAULT_WORLDS.earth.seasonalYearUs));
 button('reset').addEventListener('click', () => {
   fileNotice = null;
+  requestNotice = false;
   controller.reset();
 });
 select('speed').addEventListener('change', () => controller.setSpeed(Number(select('speed').value) as Speed));
-select('preset').addEventListener('change', () => {
+function chooseScenario(preset: Preset): void {
   fileNotice = null;
-  controller.reset(select('preset').value as Preset);
-});
+  requestNotice = false;
+  controller.reset(preset);
+}
+select('preset').addEventListener('change', () => chooseScenario(select('preset').value as Preset));
+for (const control of document.querySelectorAll<HTMLButtonElement>('[data-scenario]')) {
+  control.addEventListener('click', () => chooseScenario(control.dataset.scenario as Preset));
+}
+for (const control of document.querySelectorAll<HTMLButtonElement>('[data-view-world]')) {
+  control.addEventListener('click', () => {
+    const target = control.dataset.viewWorld as WorldId;
+    if (controller.view().worlds.some(world => world.profile.id === target)) {
+      perspective = target;
+      render();
+    }
+  });
+}
+button('observer-view').addEventListener('click', () => { perspective = 'observer'; render(); });
 select('perspective').addEventListener('change', () => {
   perspective = select('perspective').value as Perspective;
   render();
@@ -146,7 +187,16 @@ byId('request-form').addEventListener('submit', event => {
     to: select('to').value as WorldId,
     text: requestText.value,
   });
-  if (success) requestText.value = '';
+  if (success) {
+    requestText.value = '';
+    requestNotice = true;
+    text('request-feedback', display.t('requestSent'));
+  }
+});
+requestText.addEventListener('input', () => {
+  if (!requestNotice) return;
+  requestNotice = false;
+  text('request-feedback', '');
 });
 
 for (const format of ['snapshot', 'replay'] as const) {
@@ -170,6 +220,7 @@ fileInput.addEventListener('change', async () => {
   fileInput.value = '';
   if (!file) return;
   fileNotice = null;
+  requestNotice = false;
   if (await controller.importFile(file)) {
     fileNotice = 'imported';
     text('file-status', display.t(fileNotice));
@@ -179,8 +230,34 @@ fileInput.addEventListener('change', async () => {
 for (const control of document.querySelectorAll<HTMLButtonElement>('[data-language]')) {
   control.addEventListener('click', () => {
     language = control.dataset.language as Language;
+    try { localStorage.setItem('ite-language', language); } catch { /* Storage may be unavailable. */ }
     applyLanguage();
   });
 }
+
+function openHelp(): void {
+  if (helpDialog.open) return;
+  controller.pause();
+  helpDialog.showModal();
+}
+button('help').addEventListener('click', openHelp);
+button('help-close').addEventListener('click', () => helpDialog.close());
+
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || helpDialog.open) return;
+  if (event.shiftKey && event.key !== '?') return;
+  const target = event.target;
+  if (target instanceof Element && target.closest('input, textarea, select, button, a, summary, [contenteditable], [role="button"], [tabindex]:not([tabindex="-1"])')) return;
+  if (event.key === '?') {
+    event.preventDefault();
+    openHelp();
+  } else if (event.code === 'Space') {
+    event.preventDefault();
+    button('play').click();
+  } else if (event.key.toLowerCase() === 'n') {
+    event.preventDefault();
+    button('next').click();
+  }
+});
 
 applyLanguage();
