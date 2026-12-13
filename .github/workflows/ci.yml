@@ -16,6 +16,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
         with:
@@ -26,3 +27,43 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run check
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Determine browser coverage
+        id: scope
+        shell: bash
+        env:
+          ITE_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          ITE_HEAD_SHA: ${{ github.sha }}
+        run: |
+          ite_required=true
+          if [[ "$ITE_BASE_SHA" =~ ^[0-9a-f]{40}$ ]] &&
+             git cat-file -e "$ITE_BASE_SHA^{commit}" 2>/dev/null; then
+            if git diff --no-renames --name-only -z "$ITE_BASE_SHA" "$ITE_HEAD_SHA" > "$RUNNER_TEMP/ite-browser-paths"; then
+              ite_required=$(node scripts/browser-ci-scope.mjs < "$RUNNER_TEMP/ite-browser-paths")
+            fi
+          fi
+          echo "required=$ite_required" >> "$GITHUB_OUTPUT"
+      - name: Install dependencies
+        if: steps.scope.outputs.required == 'true'
+        run: npm ci --ignore-scripts
+      - name: Install Chromium
+        if: steps.scope.outputs.required == 'true'
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Run browser smoke
+        if: steps.scope.outputs.required == 'true'
+        run: npm run smoke:browser
+      - name: Record documentation-only change
+        if: steps.scope.outputs.required == 'false'
+        run: echo 'Browser smoke is not required for documentation-only changes.'

@@ -19,12 +19,13 @@
     "build": "tsc -p tsconfig.build.json && node scripts/copy-demo.mjs",
     "demo": "npm run build && node scripts/serve.mjs",
     "smoke:browser": "npm run build && node scripts/browser-smoke.mjs",
-    "test": "npm run build && node --test dist/tests/*.test.js",
+    "test": "npm run build && node --test dist/tests/*.test.js tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test"
   },
   "devDependencies": {
     "@types/node": "24.0.0",
+    "playwright": "1.62.1",
     "typescript": "5.9.3"
   },
   "files": [
