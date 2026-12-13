@@ -1,42 +1,50 @@
-# Put the source on GitHub
+# Building and publishing releases
 
-## Prepare the files
+[GitHub Releases](https://github.com/iluvcashnhash/interplanetary-time-engine/releases/tag/v0.2.0) distributes the standalone browser demo, compiled library and source archive. The release workflow does not publish to the npm registry.
 
-Extract the source ZIP. Open the folder that contains `package.json`, `package-lock.json` and `README.md`. That folder's contents belong at the repository root. Include the hidden `.github` directory and `.gitignore` file. Preserve the source tree, tests, documentation and lockfile.
+## Release contents
 
-Run the local check before uploading.
+| Asset for v0.2.0 | Contents |
+| --- | --- |
+| `interplanetary-time-engine-0.2.0-demo.zip` | A standalone `index.html`, bilingual start guide, license and source revision. Extract it and open it in a modern browser; Node.js and a server are not required. |
+| `interplanetary-time-engine-0.2.0.tgz` | Compiled ESM library, TypeScript declarations, documentation and license. Requires Node.js 24.12.0 or newer. |
+| `interplanetary-time-engine-0.2.0-source.zip` | Versioned source, tests, lockfile and build scripts. Requires Node.js 24.12.0 or newer for development. |
+| `release-manifest.json` | Release version, source commit and asset metadata. |
+| `SHA256SUMS` | SHA-256 checksums for the release files. |
+
+## Prepare a version
+
+Work on a branch from current `main`.
+
+1. Choose a new version. Update `package.json`, the lockfile, visible demo version and current README/quickstart examples together.
+2. Move the completed changes from `Unreleased` into a dated changelog section. Preserve earlier release entries.
+3. Add `release/v<VERSION>.md` with the release notes and correct download names. For v0.2.0, the file is [`release/v0.2.0.md`](https://github.com/iluvcashnhash/interplanetary-time-engine/blob/v0.2.0/release/v0.2.0.md).
+4. Commit the candidate and open a pull request. Build release assets from that exact commit so the source archive, manifest and compiled files describe the same revision.
+
+Published versions and tags are not overwritten. A later fix needs a new version and its own release notes.
+
+## Build and verify locally
+
+Use Node.js 24.12.0 or newer, Git and the `zip` command in a clean, committed checkout of the release candidate. The packager rejects uncommitted or untracked files so the compiled assets match the archived source. Ignored build outputs and installed dependencies are allowed.
 
 ```sh
 npm ci --ignore-scripts
 npm run check
+npx playwright install chromium
+npm run release:build
+npm run release:verify
 ```
 
-The local check creates `node_modules/` and `dist/`. Keep both out of the upload. For the website, extract the original ZIP into a fresh folder after running the checks.
+`release:build` builds the code before packaging it, including the compiled library and the offline browser bundle. The generated files are placed in `release-artifacts/`. That directory is ignored by Git; do not commit generated archives or installed dependencies.
 
-## Upload from the GitHub website
+`release:verify` verifies the asset hashes, installs the library tarball into a separate project and checks the extracted standalone demo in an offline browser. Run it against the final assets that will be uploaded. The full `check` command covers type checking, the source build and the project test suite.
 
-1. Create a new public repository on GitHub. To start with an empty repository, leave GitHub's README, license and gitignore initialization unchecked.
-2. Use the upload option on the repository's setup page. If the repository already has a branch, use **Add file → Upload files**. Upload the contents of the fresh folder, including `.github/` and `.gitignore`. Preserve the directory structure and exclude `node_modules/` and `dist/`.
-3. Verify that GitHub shows `package.json`, `.gitignore` and `.github/workflows/ci.yml` at the expected paths. Use the Git route below if the file picker omits hidden files or directories.
-4. Commit to `main`. On the **Actions** tab, check that **CI** runs. Its workflow uses Node 24, installs the lockfile and runs `npm run check` for pushes to `main` and pull requests.
+## Publish through GitHub Actions
 
-See [GitHub's file upload guide](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository).
+The release workflow validates pull requests that change the release surface. Those runs check, build and verify the candidate without publishing.
 
-## Push using Git
+On `main`, changes to `package.json` or `release/**` trigger the release workflow. Maintainers can also run it manually with `workflow_dispatch` on `main`.
 
-Create an empty public repository on GitHub and copy its remote URL. Authenticate Git with your own GitHub account and run these commands from the extracted source folder. Replace `<repository-url>` with that URL.
+Publication waits for the full checks and package verification to pass on the same commit. The workflow creates a draft release, uploads and verifies the assets, then makes the release public. The version tag and manifest identify the checked source commit. A failed check leaves publication incomplete; fix the cause before retrying.
 
-```sh
-git init -b main
-git add .
-git status --short
-git commit -m "Initial release"
-git remote add origin '<repository-url>'
-git push -u origin main
-```
-
-Review the staged files before committing. The `.gitignore` file excludes installed dependencies and local build output. See [GitHub's guide to adding locally hosted code](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github).
-
-After the first push, enable private vulnerability reporting in the public repository settings so reporters can use the process in [SECURITY.md](../SECURITY.md). See [GitHub's setup instructions](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository).
-
-The repository contains the source. For a local npm tarball, follow the [quickstart](quickstart.md#install-a-local-package).
+After publication, confirm the release page lists all five assets, the tag targets the intended commit and downloaded files match `SHA256SUMS`. The release record and checksum file let users verify their copy without cloning the repository.
