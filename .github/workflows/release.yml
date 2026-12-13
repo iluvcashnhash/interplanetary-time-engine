@@ -7,7 +7,8 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/*release.mjs'
-      - 'tests/release-publish.test.mjs'
+      - 'scripts/release-publish-scope.mjs'
+      - 'tests/release-publish*.test.mjs'
       - 'release/**'
   push:
     branches: [main]
@@ -15,6 +16,8 @@ on:
       - 'package.json'
       - 'release/**'
       - '.github/workflows/release.yml'
+      - 'scripts/release-publish-scope.mjs'
+      - 'tests/release-publish*.test.mjs'
   workflow_dispatch:
 
 permissions:
@@ -28,17 +31,25 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      publish_requested: ${{ steps.publication.outputs.requested }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
+      - name: Determine publication intent
+        id: publication
+        env:
+          ITE_BASE_SHA: ${{ github.event.before }}
+          ITE_HEAD_SHA: ${{ github.sha }}
+        run: echo "requested=$(node scripts/release-publish-scope.mjs)" >> "$GITHUB_OUTPUT"
       - run: npm ci --ignore-scripts
       - run: npm run check
-      - run: node --test tests/release-publish.test.mjs
       - run: npx playwright install --with-deps chromium
       - run: npm run release:build
       - run: npm run release:verify
@@ -51,7 +62,7 @@ jobs:
 
   publish:
     needs: verify
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'iluvcashnhash/interplanetary-time-engine'
+    if: needs.verify.outputs.publish_requested == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'iluvcashnhash/interplanetary-time-engine'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

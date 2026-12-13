@@ -43,7 +43,9 @@ npm run release:verify
 
 The release workflow validates pull requests that change the release surface. Those runs check, build and verify the candidate without publishing.
 
-On `main`, changes to `package.json` or `release/**` trigger the release workflow. Maintainers can also run it manually with `workflow_dispatch` on `main`.
+On `main`, changes to `package.json`, `release/**`, the release workflow or its publication-scope helper/tests trigger release verification. Automatic publication requires a package version change between the before and after commits of the complete push. Editing a test command or release documentation without changing the version verifies the packages but skips publication of the already released version.
+
+Maintainers can also request publication explicitly with `workflow_dispatch` on `main`. If the previous commit or either package version cannot be verified, automatic publication is skipped with a log message; inspect the intended version and use that manual route for a release retry. Manual runs retain all existing tag, commit and asset checks, so they cannot overwrite a version published from another commit.
 
 Publication waits for the full checks and package verification to pass on the same commit. The workflow creates a draft release, uploads and verifies the assets, then makes the release public. The version tag and manifest identify the checked source commit. A failed check leaves publication incomplete; fix the cause before retrying.
 
