@@ -1,6 +1,6 @@
 {
   "name": "interplanetary-time-engine",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Deterministic simulation of settlement clocks and delayed communication on Earth, Moon and Mars.",
   "type": "module",
   "license": "MIT",

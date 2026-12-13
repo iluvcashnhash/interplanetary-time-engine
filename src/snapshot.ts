@@ -286,19 +286,35 @@ function validateFences(state: Checkpoint, messages: Map<number, StoredMessage>,
   }
 }
 
+function shiftAncestors(world: Settlement, processed: bigint): bigint[] {
+  const first = [540, 1020].map(minute => nextLocalOccurrence(0n, world, minute))
+    .sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
+  return [0n, 1n, 2n].map(offset => {
+    const n = processed - offset;
+    return n <= 0n ? 0n : first[Number((n - 1n) % 2n)]! + (n - 1n) / 2n * world.dayLengthUs;
+  });
+}
+
+function compareShiftOrder(a: { index: number; ancestors: bigint[] }, b: { index: number; ancestors: bigint[] }): number {
+  for (let i = 0; i < 3; i++) {
+    if (a.ancestors[i] !== b.ancestors[i]) return a.ancestors[i]! < b.ancestors[i]! ? -1 : 1;
+  }
+  return a.index - b.index;
+}
+
 function validateShiftOrder(state: Checkpoint, sequences: Map<string | number, number>): void {
+  const boundary: { index: number; ancestors: bigint[]; processed: boolean }[] = [];
   const shifts = state.settlements.map(({ id, facts }, index) => {
     const world = state.scenario.worlds[index]!;
-    const first = [540, 1020].map(minute => nextLocalOccurrence(0n, world, minute))
-      .sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
     const processed = BigInt(facts.revision - facts.completedRequests);
     const sequence = sequences.get(id)!;
     if (processed === 0n) check(sequence === index, 'initial shift insertion order');
-    const ancestors = [0n, 1n, 2n].map(offset => {
-      const n = processed - offset;
-      return n <= 0n ? 0n : first[Number((n - 1n) % 2n)]! + (n - 1n) / 2n * world.dayLengthUs;
-    });
-    return { index, sequence, ancestors };
+    const before = shiftsAt(world, state.nowUs - 1n);
+    const through = shiftsAt(world, state.nowUs);
+    if (before !== through) {
+      boundary.push({ index, ancestors: shiftAncestors(world, before), processed: processed === through });
+    }
+    return { index, sequence, ancestors: shiftAncestors(world, processed) };
   });
 
   // A pending shift was inserted by its previous shift, or at initialization.
@@ -306,14 +322,16 @@ function validateShiftOrder(state: Checkpoint, sequences: Map<string | number, n
   // times suffice: T(n) - T(n - 2) is the period. Equal triples therefore
   // identify the same alternating stream (or initialization), where world
   // order breaks the tie. This never walks the elapsed simulation history.
-  shifts.sort((a, b) => {
-    for (let i = 0; i < 3; i++) {
-      if (a.ancestors[i] !== b.ancestors[i]) return a.ancestors[i]! < b.ancestors[i]! ? -1 : 1;
-    }
-    return a.index - b.index;
-  });
+  shifts.sort(compareShiftOrder);
   for (let i = 1; i < shifts.length; i++) {
     check(shifts[i - 1]!.sequence < shifts[i]!.sequence, 'pending shift insertion order');
+  }
+  // Individually valid duty facts must also describe a prefix of the tied
+  // dispatch order when a checkpoint stops between simultaneous shifts.
+  let waiting = false;
+  for (const shift of boundary.sort(compareShiftOrder)) {
+    check(!waiting || !shift.processed, 'partial shift dispatch order');
+    waiting ||= !shift.processed;
   }
 }
 

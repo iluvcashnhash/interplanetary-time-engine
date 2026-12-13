@@ -43,3 +43,7 @@ The approximation omits orbital eccentricity, inclination, real ephemerides and 
 ## Communication scope
 
 The model gives messages a launch time, a delay and a delivery event. Scenario commands control outages. Settlements learn remote observations when the simulated messages arrive. The engine implements neither a physical clock synchronization protocol nor a delay-tolerant networking transport such as [Bundle Protocol v7](https://datatracker.ietf.org/doc/html/rfc9171).
+
+## Browser playback and pause
+
+Playback advances through bounded event batches so the interface remains responsive. If a tab has been suspended, pausing freezes the simulation at the displayed time and discards any remaining catch-up. Resuming starts from that state; it does not finish an invisible backlog. The simulation engine itself still processes every event when explicitly advanced to a requested timestamp.

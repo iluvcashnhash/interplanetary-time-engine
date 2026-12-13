@@ -98,6 +98,24 @@ test('partial shifts restore before simultaneous broadcasts', () => {
   assert.deepEqual(replay(restored.exportReplay()).snapshot(), restored.snapshot());
 });
 
+test('partial simultaneous shifts must follow the scenario world order', () => {
+  const scenario = createScenario();
+  scenario.worlds = scenario.worlds.slice(0, 2);
+  scenario.agents = scenario.agents.filter(agent => agent.world !== 'mars');
+  const sim = new Simulation(scenario);
+  sim.nextEvent();
+  const snapshot = sim.snapshot();
+  snapshot.scenario.worlds.reverse();
+  snapshot.settlements.reverse();
+  snapshot.links = [{ from: 'moon', to: 'earth', available: true }];
+  // Preserve the pending initial shift's new canonical sequence. The remaining
+  // forgery is that Earth has already shifted while the earlier Moon has not.
+  const moon = snapshot.queue.events.find(e => e.payload === 'moon')!;
+  moon.sequence = 0;
+  moon.id = 'event-0';
+  assert.throws(() => Simulation.fromSnapshot(snapshot), /partial shift.*order/);
+});
+
 test('reject reordered simultaneous shift events in initial and later snapshots', () => {
   for (const at of [0n, 17n * 3600n * SECOND, 3n * EARTH_DAY]) {
     const sim = new Simulation();
@@ -122,6 +140,10 @@ test('reordered world subsets define the initial shift order', () => {
   [snapshot.queue.events[0]!.payload, snapshot.queue.events[1]!.payload] =
     [snapshot.queue.events[1]!.payload, snapshot.queue.events[0]!.payload];
   assert.throws(() => Simulation.fromSnapshot(snapshot), /shift.*order/);
+  for (let i = 0; i < 2; i++) {
+    sim.nextEvent();
+    assert.deepEqual(Simulation.fromSnapshot(sim.snapshot()).snapshot(), replay(sim.exportReplay()).snapshot());
+  }
 });
 
 test('initial shift events keep their reserved insertion sequences', () => {
@@ -141,7 +163,12 @@ test('custom shift order follows scheduling ancestry across different periods', 
   }));
   scenario.agents = scenario.agents.filter(a => a.world !== 'mars');
   const sim = new Simulation(scenario);
-  sim.advanceTo(2000n * SECOND);
+  sim.advanceTo(2000n * SECOND - 1n);
+  assert.deepEqual(sim.snapshot().queue.events.slice(0, 2).map(e => e.payload), ['moon', 'earth']);
+  for (let i = 0; i < 3; i++) {
+    assert.deepEqual(Simulation.fromSnapshot(sim.snapshot()).snapshot(), replay(sim.exportReplay()).snapshot());
+    if (i < 2) sim.nextEvent();
+  }
   const snapshot = sim.snapshot();
   const earth = snapshot.queue.events.find(e => e.type === 'shift' && e.payload === 'earth')!;
   const moon = snapshot.queue.events.find(e => e.type === 'shift' && e.payload === 'moon')!;
@@ -154,6 +181,18 @@ test('custom shift order follows scheduling ancestry across different periods', 
   [earth.sequence, moon.sequence] = [moon.sequence, earth.sequence];
   [earth.id, moon.id] = [moon.id, earth.id];
   assert.throws(() => Simulation.fromSnapshot(snapshot), /shift.*order/);
+});
+
+test('an initial shift may follow rescheduled shifts in time while retaining its insertion order', () => {
+  const scenario = createScenario();
+  scenario.worlds[1] = { ...scenario.worlds[1]!, dayLengthUs: 2n * EARTH_DAY, civilOffsetUs: 3600n * SECOND };
+  const sim = new Simulation(scenario);
+  sim.advanceTo(17n * 3600n * SECOND - 1n);
+  assert.deepEqual(sim.snapshot().queue.events.slice(0, 2).map(e => e.payload), ['moon', 'earth']);
+  for (let i = 0; i < 3; i++) {
+    assert.deepEqual(Simulation.fromSnapshot(sim.snapshot()).snapshot(), replay(sim.exportReplay()).snapshot());
+    if (i < 2) sim.nextEvent();
+  }
 });
 
 test('reject impossible replay ordinals and check budgets before processing', () => {
